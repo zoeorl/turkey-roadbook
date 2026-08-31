@@ -127,6 +127,8 @@ form.exp button{grid-column:1/-1}
 .map-note{position:absolute; left:10px; top:10px; z-index:500; background:rgba(255,255,255,.95); border:1px solid var(--line); border-radius:10px; padding:4px 10px; font-size:12px; color:var(--muted)}
 .mk{width:28px; height:28px; border-radius:50%; background:var(--acc); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; border:3px solid #fff; box-shadow:0 2px 8px rgba(30,110,180,.4)}
 .rc{color:#fff; font:700 11px/1 -apple-system,"PingFang SC",sans-serif; padding:5px 10px; border-radius:999px; border:2px solid #fff; box-shadow:0 2px 8px rgba(30,110,180,.3); white-space:nowrap; cursor:pointer}
+.tdy{color:#fff; font:700 11px/1 -apple-system,"PingFang SC",sans-serif; padding:5px 10px; border-radius:999px; border:2px solid #fff; background:#f25c8a; white-space:nowrap; animation:tdyp 2s infinite}
+@keyframes tdyp{0%{box-shadow:0 0 0 0 rgba(242,92,138,.45)}70%{box-shadow:0 0 0 14px rgba(242,92,138,0)}100%{box-shadow:0 0 0 0 rgba(242,92,138,0)}}
 .mk.dim{background:#b9c2cd}
 .maplibregl-popup-content{font:14px/1.6 -apple-system,"PingFang SC",sans-serif; margin:12px 14px; border-radius:14px; box-shadow:0 6px 24px rgba(30,110,180,.18)}
 .pop b.tt{font-size:15px}
@@ -468,6 +470,13 @@ const DAY_COLORS = ['#4f8ef7','#7a6cf5','#a45cf2','#d558c8','#f25c8a','#f2784b',
 const ZH_DICT = {'Tekirdağ':'泰基尔达','Edirne':'埃迪尔内','Çanakkale':'恰纳卡莱','Gelibolu':'盖利博卢','Edremit':'埃德雷米特','Ayvalık':'阿伊瓦勒克','Burhaniye':'布尔哈尼耶','Balıkesir':'巴尔克西尔','Bandırma':'班德尔马','Susurluk':'苏苏尔卢克','Gönen':'格嫩','Bursa':'布尔萨','Gemlik':'盖姆利克','Mudanya':'穆达尼亚','Karacabey':'卡拉贾贝伊','İznik':'伊兹尼克','Yalova':'亚洛瓦','Gebze':'盖布泽','İzmit':'伊兹密特','Sakarya':'萨卡里亚','Düzce':'杜兹杰','Bolu':'博卢','Gerede':'格雷代','Bergama':'贝尔加马','Soma':'索马','Akhisar':'阿克希萨尔','Manisa':'马尼萨','Turgutlu':'图尔古特卢','Salihli':'萨利赫利','Alaşehir':'阿拉谢希尔','Kula':'库拉','Uşak':'乌沙克','Kütahya':'屈塔希亚','Simav':'锡马夫','Dursunbey':'杜尔松贝伊','Sındırgı':'辛德尔格','İzmir':'伊兹密尔','Foça':'福恰','Menemen':'梅内门','Torbalı':'托尔巴勒','Selçuk':'塞尔丘克','Kuşadası':'库沙达斯','Söke':'瑟凯','Didim':'迪迪姆','Germencik':'格尔门吉克','Aydın':'艾登','Nazilli':'纳济利','Çine':'奇内','Milas':'米拉斯','Bodrum':'博德鲁姆','Datça':'达特恰','Marmaris':'马尔马里斯','Muğla':'穆拉','Köyceğiz':'科伊杰伊兹','Ortaca':'奥尔塔贾','Dalyan':'达利扬','Fethiye':'费特希耶','Ölüdeniz':'厄吕代尼兹','Hisarönü':'希萨勒努','Seydikemer':'塞伊迪凯梅尔','Kalkan':'卡尔坎','Kaş':'卡什','Elmalı':'埃尔马勒','Korkuteli':'科尔库特利','Demre':'德姆雷','Finike':'菲尼凯','Kumluca':'库姆卢贾','Kemer':'凯梅尔','Serik':'塞里克','Manavgat':'马纳夫加特','Side':'锡德','Alanya':'阿拉尼亚','Gazipaşa':'加济帕夏','Anamur':'阿纳穆尔','Silifke':'锡利夫凯','Erdemli':'埃尔德姆利','Mersin':'梅尔辛','Tarsus':'塔尔苏斯','Adana':'阿达纳','Ceyhan':'杰伊汉','Osmaniye':'奥斯曼尼耶','Konya':'科尼亚','Karaman':'卡拉曼','Aksaray':'阿克萨赖','Niğde':'尼代','Nevşehir':'内夫谢希尔','Ürgüp':'于尔居普','Avanos':'阿瓦诺斯','Göreme':'格雷梅','Uçhisar':'乌奇希萨尔','Ortahisar':'奥尔塔希萨尔','Çavuşin':'恰武辛','Derinkuyu':'代林库尤','Kaymaklı':'凯马克勒','Hacıbektaş':'哈哲贝克塔什','Kırşehir':'克尔谢希尔','Mucur':'穆朱尔','Yozgat':'约兹加特','Sorgun':'索尔贡','Kırıkkale':'克勒克卡莱','Polatlı':'波拉特勒','Beypazarı':'贝伊帕扎勒','Nallıhan':'纳勒汉','Sivrihisar':'锡夫里希萨尔','Sandıklı':'桑德尔克勒','Dinar':'迪纳尔','Burdur':'布尔杜尔','Bucak':'布贾克','Isparta':'伊斯帕尔塔','Eğirdir':'埃伊尔迪尔','Çardak':'恰尔达克','Acıpayam':'阿哲帕亚姆','Sarayköy':'萨赖柯伊','Buldan':'布尔丹','Kayseri':'开塞利','Develi':'德韦利','Sivas':'锡瓦斯','Şarkışla':'谢尔克什拉','Tokat':'托卡特','Turhal':'图尔哈尔','Amasya':'阿马西亚','Merzifon':'梅尔济丰','Suluova':'苏卢奥瓦','Çorum':'乔鲁姆','Sungurlu':'宋古尔卢','Osmancık':'奥斯曼哲克','Boyabat':'博亚巴特','Kastamonu':'卡斯塔莫努','Taşköprü':'塔什柯普吕','Safranbolu':'萨夫兰博卢','Karabük':'卡拉比克','Çankırı':'昌克勒','Kalecik':'卡莱吉克','Kızılcahamam':'克兹尔贾哈曼','Bartın':'巴尔滕','Amasra':'阿马斯拉','Zonguldak':'宗古尔达克','Alaplı':'阿拉普勒','Akçakoca':'阿克恰科贾','Sinop':'锡诺普'};
 const LEGS = [];
 TRIP.days.forEach((d,i)=>{ if(d.drive) LEGS.push({d:d.d, wd:d.wd, dayIdx:i, km:ROUTE[LEGS.length].km, color:DAY_COLORS[LEGS.length % DAY_COLORS.length]}); });
+const DAY_PTS = []; { let seg = 0; TRIP.days.forEach(d=>{ if(d.drive){ const p = ROUTE[seg].pts; DAY_PTS.push(p[p.length-1]); seg++; } else DAY_PTS.push(DAY_PTS[DAY_PTS.length-1] || ROUTE[0].pts[0]); }); }
+const dDate = s=>{ const p = s.split('-'); return new Date(2026, +p[0]-1, +p[1]); };
+const _nowM = location.search.match(/now=(\d{2}-\d{2})/);
+const NOW = _nowM ? dDate(_nowM[1]) : new Date();
+let FOCUS_DAY = -1;
+if(NOW < dDate(TRIP.days[0].d)) FOCUS_DAY = 0;
+else if(NOW <= dDate(TRIP.days[TRIP.days.length-1].d)) TRIP.days.forEach((d,i)=>{ if(NOW >= dDate(d.d)) FOCUS_DAY = i; });
 function initGL(){
   mapMode = 'gl';
   try{ glMap = new maplibregl.Map({container:'mapgl', style:GL_STYLE, hash:false, attributionControl:{compact:true}}); }
@@ -493,7 +502,17 @@ function initGL(){
     glMap.addSource('route', {type:'geojson', data:{type:'FeatureCollection', features: ROUTE.map((s,i)=>({type:'Feature', properties:{c:LEGS[i].color}, geometry:{type:'LineString', coordinates:s.pts}}))}});
     glMap.addLayer({id:'route-casing', type:'line', source:'route', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':8,'line-opacity':.85}});
     glMap.addLayer({id:'route-line', type:'line', source:'route', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':['get','c'],'line-width':5,'line-opacity':.95}});
-    fitRoute();
+    if(FOCUS_DAY >= 0){
+      const li = LEGS.findIndex(l=>l.dayIdx===FOCUS_DAY);
+      if(li >= 0){
+        const fp = ROUTE[li].pts.reduce((a,p)=>[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.max(a[2],p[0]),Math.max(a[3],p[1])],[90,90,-90,-90]);
+        glMap.fitBounds([[fp[0],fp[1]],[fp[2],fp[3]]], {padding:60, maxZoom:9, duration:0});
+      } else glMap.jumpTo({center:DAY_PTS[FOCUS_DAY], zoom:9});
+      if(NOW >= dDate(TRIP.days[0].d)){
+        const el = document.createElement('div'); el.className = 'tdy'; el.textContent = '今天 '+TRIP.days[FOCUS_DAY].d;
+        new maplibregl.Marker({element:el}).setLngLat(DAY_PTS[FOCUS_DAY]).addTo(glMap);
+      }
+    } else fitRoute();
   });
   TRIP.stops.forEach(s=>{
     const el = document.createElement('div'); el.className = 'mk'; el.textContent = s.n;
