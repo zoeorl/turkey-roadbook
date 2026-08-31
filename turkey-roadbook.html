@@ -487,7 +487,9 @@ function initGL(){
   const pts = ROUTE.flatMap(s=>s.pts);
   const b = pts.reduce((a,p)=>[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.max(a[2],p[0]),Math.max(a[3],p[1])],[90,90,-90,-90]);
   const bounds = [[b[0],b[1]],[b[2],b[3]]];
-  const fitRoute = ()=>{ glMap.fitBounds(bounds, {padding:28, duration:0}); if(glMap.getZoom() < 6) glMap.setZoom(6); };
+  const mercY = lat=>{ const r = lat*Math.PI/180; return 0.5 + Math.log(Math.tan(Math.PI/4 + r/2))/(2*Math.PI); };
+  const w6 = 32768*(b[2]-b[0])/360, h6 = 32768*(mercY(b[3])-mercY(b[1]));
+  const fitRoute = ()=>{ glMap.fitBounds(bounds, {padding:20, duration:0}); const c = glMap.getContainer(); if(glMap.getZoom() < 6 && c.clientWidth >= w6+40 && c.clientHeight >= h6+40) glMap.setZoom(6); };
   glMap.on('load', ()=>{
     const dictMatch = ['match', ['coalesce', ['get','name'], '']];
     Object.keys(ZH_DICT).forEach(k=>{ dictMatch.push(k, ZH_DICT[k]); });
@@ -503,11 +505,7 @@ function initGL(){
     glMap.addLayer({id:'route-casing', type:'line', source:'route', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':8,'line-opacity':.85}});
     glMap.addLayer({id:'route-line', type:'line', source:'route', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':['get','c'],'line-width':5,'line-opacity':.95}});
     if(FOCUS_DAY >= 0){
-      const li = LEGS.findIndex(l=>l.dayIdx===FOCUS_DAY);
-      if(li >= 0){
-        const fp = ROUTE[li].pts.reduce((a,p)=>[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.max(a[2],p[0]),Math.max(a[3],p[1])],[90,90,-90,-90]);
-        glMap.fitBounds([[fp[0],fp[1]],[fp[2],fp[3]]], {padding:60, maxZoom:9, duration:0});
-      } else glMap.jumpTo({center:DAY_PTS[FOCUS_DAY], zoom:9});
+      glMap.jumpTo({center:DAY_PTS[FOCUS_DAY], zoom:8.5});
       if(NOW >= dDate(TRIP.days[0].d)){
         const el = document.createElement('div'); el.className = 'tdy'; el.textContent = '今天 '+TRIP.days[FOCUS_DAY].d;
         new maplibregl.Marker({element:el}).setLngLat(DAY_PTS[FOCUS_DAY]).addTo(glMap);
