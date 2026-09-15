@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>土耳其行前清单</title>
+<style>
+  :root{
+    --ink:#17313b; --ink-soft:#41606b; --sub:#7d949c;
+    --teal:#0e7c86; --teal-deep:#0b5e66; --teal-soft:#dcefef;
+    --terra:#c85a36; --terra-soft:#fbe9e0;
+    --gold:#b98a1f;
+    --card:rgba(255,255,255,.74); --card-line:rgba(255,255,255,.95);
+    --shadow:0 10px 34px rgba(23,49,59,.09);
+    --serif:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif CJK SC",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{-webkit-font-smoothing:antialiased;}
+  body{
+    font-family:var(--sans); color:var(--ink); min-height:100vh; padding-bottom:64px;
+    background:
+      radial-gradient(1100px 520px at 85% -8%, #cdeeea 0%, rgba(205,238,234,0) 60%),
+      radial-gradient(900px 480px at -10% 22%, #fdeeda 0%, rgba(253,238,218,0) 55%),
+      linear-gradient(180deg,#e8f4f2 0%, #f6efe3 52%, #f4e8d8 100%);
+    background-attachment:fixed;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.05; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px; position:relative; z-index:2;}
+
+  /* ---------- 背景装饰：热气球 ---------- */
+  .sky{position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden;}
+  .balloon{position:absolute; opacity:.4; animation:float 9s ease-in-out infinite alternate;}
+  .balloon.b1{top:9%; right:5%; width:74px; color:var(--terra); animation-delay:-3s;}
+  .balloon.b2{top:46%; left:2.5%; width:46px; color:var(--teal); opacity:.3;}
+  @keyframes float{from{transform:translateY(-10px) rotate(-1.5deg);} to{transform:translateY(12px) rotate(1.5deg);}}
+
+  /* ---------- 登机牌 Hero ---------- */
+  header{padding:40px 0 6px;}
+  .pass{
+    background:var(--card); border:1px solid var(--card-line); border-radius:26px;
+    box-shadow:var(--shadow); padding:30px 34px 26px; position:relative; overflow:hidden;
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  }
+  .pass::before{
+    content:""; position:absolute; top:-70px; right:-70px; width:230px; height:230px; border-radius:50%;
+    background:radial-gradient(circle, rgba(14,124,134,.14), rgba(14,124,134,0) 70%);
+  }
+  .pass-top{display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap;}
+  .eyebrow{font-size:11px; letter-spacing:3px; color:var(--teal); font-weight:600; text-transform:uppercase;}
+  .eyebrow b{color:var(--terra); font-weight:600;}
+  h1{font-family:var(--serif); font-size:40px; font-weight:700; letter-spacing:2px; margin-top:10px; line-height:1.15;}
+  .tags{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;}
+  .tag{font-size:12px; color:var(--ink-soft); border:1px solid rgba(14,124,134,.35); background:rgba(255,255,255,.6);
+    padding:4px 12px; border-radius:99px; letter-spacing:.5px;}
+  .score{text-align:right; flex:none;}
+  .pct{font-family:var(--serif); font-size:52px; font-weight:700; color:var(--teal-deep); line-height:1;
+    font-variant-numeric:tabular-nums;}
+  .pct small{font-size:22px; margin-left:2px;}
+  .score .sub{font-size:13px; color:var(--sub); margin-top:6px; letter-spacing:.5px;}
+  .status{font-size:11px; letter-spacing:2px; color:var(--terra); margin-top:8px; text-transform:uppercase; font-weight:600;}
+
+  .divider{border-top:2px dashed rgba(14,124,134,.3); margin:24px -34px 10px;}
+  .route{position:relative; padding:6px 4px 22px;}
+  .route svg{width:100%; height:auto; display:block; overflow:visible;}
+  .rlabel{position:absolute; bottom:0; font-size:11px; letter-spacing:1.5px; color:var(--sub); font-weight:600;}
+  .rlabel.l{left:2px;} .rlabel.r{right:2px;}
+  .rlabel b{display:block; font-family:var(--serif); font-size:15px; color:var(--ink); letter-spacing:1px;}
+
+  /* ---------- 工具栏 ---------- */
+  .toolbar{position:sticky; top:12px; z-index:30; margin-top:18px;
+    background:rgba(255,255,255,.6); border:1px solid rgba(255,255,255,.9); border-radius:16px;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 4px 18px rgba(23,49,59,.07); padding:10px 12px;}
+  .toolbar .wrap{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .search{flex:1; min-width:170px; display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.75); border:1px solid rgba(14,124,134,.22); border-radius:11px; padding:8px 12px;}
+  .search svg{flex:none; color:var(--sub);}
+  .search input{border:none; outline:none; width:100%; font-size:14px; background:transparent; color:var(--ink);}
+  .chips{display:flex; gap:6px;}
+  .chip{border:1px solid rgba(14,124,134,.25); background:rgba(255,255,255,.6); color:var(--ink-soft);
+    font-size:13px; padding:7px 14px; border-radius:99px; cursor:pointer; transition:.18s;}
+  .chip:hover{border-color:var(--teal);}
+  .chip.on{background:linear-gradient(135deg,var(--teal),var(--teal-deep)); border-color:transparent; color:#fff;
+    box-shadow:0 4px 12px rgba(14,124,134,.3);}
+  .resetlink{border:none; background:none; padding:0; font-size:12px; color:#b08a6f; cursor:pointer;
+    letter-spacing:.5px; text-decoration:underline; text-underline-offset:3px; transition:color .18s;}
+  .resetlink:hover{color:var(--terra);}
+  .sync{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--sub);
+    padding:6px 11px; border-radius:99px; background:rgba(255,255,255,.55);
+    border:1px solid rgba(14,124,134,.16); white-space:nowrap;}
+  .sync i{width:6px; height:6px; border-radius:50%; background:#b9c4c7; transition:background .2s;}
+  .sync.ok i{background:#3fae7a;}
+  .sync.busy i{background:#e0a33c; animation:syncpulse 1s infinite;}
+  .sync.off i{background:#c9836b;}
+  @keyframes syncpulse{50%{opacity:.2;}}
+
+  /* ---------- 分类卡片 ---------- */
+  main{padding-top:22px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px;}
+  .card{
+    background:var(--card); border:1px solid var(--card-line); border-radius:20px;
+    padding:18px 20px 10px; box-shadow:var(--shadow);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    transition:transform .22s ease, box-shadow .22s ease;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 16px 42px rgba(23,49,59,.13);}
+  .chead{display:flex; align-items:center; gap:11px; padding-bottom:12px; border-bottom:1px solid rgba(14,124,134,.14);}
+  .cico{width:36px; height:36px; border-radius:12px; flex:none; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg,#e7f4f3,#d3e9e8); color:var(--teal-deep); box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);}
+  .chead h2{font-size:16px; font-weight:650; flex:1; letter-spacing:.5px;}
+  .cnum{font-family:var(--serif); font-size:13px; color:var(--sub); background:rgba(255,255,255,.7);
+    border:1px solid rgba(14,124,134,.16); padding:3px 10px; border-radius:99px; font-variant-numeric:tabular-nums;}
+  .cnum.done{background:var(--teal); border-color:var(--teal); color:#fff;}
+
+  .who{display:flex; align-items:center; gap:6px 16px; flex-wrap:wrap; margin:16px 0;
+    padding:11px 16px; background:rgba(255,255,255,.52); border:1px solid rgba(14,124,134,.14);
+    border-radius:16px; box-shadow:0 6px 18px rgba(23,49,59,.05);}
+  .who .cap{font-size:11.5px; letter-spacing:1.5px; color:var(--teal-deep); font-weight:700;}
+  .who .m{display:flex; align-items:center; gap:7px; border:none; background:none; padding:2px;
+    cursor:pointer; font:inherit;}
+  .who .d{width:30px; height:30px; border-radius:99px; flex:none; display:flex; align-items:center;
+    justify-content:center; border:1.5px solid var(--pc); color:var(--pc); background:#fff;
+    font-size:12.5px; font-weight:650; transition:all .16s cubic-bezier(.5,1.6,.4,1);}
+  .who .m:hover .d{background:var(--pc); color:#fff;}
+  .who .m.me .d{background:var(--pc); color:#fff; box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--pc);}
+  .who .n{font-size:11px; color:var(--sub); letter-spacing:.5px; font-variant-numeric:tabular-nums;}
+  .who .m.me .n{color:var(--pc); font-weight:700;}
+  .who .hint{margin-left:auto; font-size:11.5px; color:var(--sub); letter-spacing:.5px;}
+
+  .grp{border-bottom:1px dashed rgba(23,49,59,.1); padding-bottom:8px; margin-bottom:2px;}
+  .grp:last-child{border-bottom:none;}
+  .grp .ghead{border-bottom:none; padding-bottom:2px;}
+  .gnum{font-family:var(--serif); font-size:12.5px; color:var(--sub); flex:none; margin-top:2px;
+    font-variant-numeric:tabular-nums;}
+  .prow{display:flex; gap:8px; padding:2px 6px 2px 37px;}
+  [data-i="0"]{--pc:#0e7c86;} [data-i="1"]{--pc:#c85a36;} [data-i="2"]{--pc:#4a7c59;}
+  [data-i="3"]{--pc:#9c6f2c;} [data-i="4"]{--pc:#5a6b9c;}
+  .pp{width:30px; height:30px; border-radius:99px; border:1.5px solid var(--pc); background:#fff;
+    color:var(--pc); font-size:12.5px; font-weight:650; cursor:pointer; position:relative;
+    transition:all .16s cubic-bezier(.5,1.6,.4,1);}
+  .pp:hover{transform:translateY(-1px); background:var(--pc); color:#fff;}
+  .pp.on{background:var(--pc); border-color:var(--pc); color:#fff; transform:scale(1.06);}
+  .gcheck:indeterminate{background:#8fb8bd; border-color:#8fb8bd;}
+  .gcheck:indeterminate::after{content:""; position:absolute; left:4px; top:7px; width:8px; height:2px;
+    background:#fff; border-radius:2px;}
+
+  .item{display:flex; gap:11px; align-items:flex-start; padding:9.5px 6px; border-radius:11px;
+    border-bottom:1px dashed rgba(23,49,59,.1); cursor:pointer; transition:background .15s;}
+  .item:hover{background:rgba(14,124,134,.05);}
+  .item:last-child{border-bottom:none;}
+  .item input{appearance:none; -webkit-appearance:none; flex:none; width:20px; height:20px; margin-top:1px;
+    border:2px solid #a9c3c6; border-radius:7px; background:#fff; cursor:pointer; position:relative;
+    transition:all .18s cubic-bezier(.5,1.6,.4,1);}
+  .item input:checked{background:linear-gradient(135deg,var(--teal),var(--teal-deep)); border-color:var(--teal-deep);
+    box-shadow:0 3px 8px rgba(14,124,134,.35); transform:scale(1.05);}
+  .item input:checked::after{content:""; position:absolute; left:5px; top:2px; width:5px; height:9px;
+    border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg);}
+  .txt{flex:1; min-width:0;}
+  .nm{font-size:14.5px; line-height:1.45; font-weight:500;}
+  .nt{display:block; font-size:12px; color:var(--sub); margin-top:2px; line-height:1.45;}
+  .bdg{display:inline-block; font-size:10.5px; padding:1.5px 8px; border-radius:99px; margin-left:6px;
+    vertical-align:1.5px; white-space:nowrap; letter-spacing:.5px; font-weight:600;}
+  .bdg.carry{background:#dceefb; color:#0a5b8e;}
+  .bdg.check{background:#efe8da; color:#7a6748;}
+  .item.done .nm{text-decoration:line-through; text-decoration-color:rgba(200,90,54,.55); color:#9db0b5;}
+  .item.done .nt{color:#bcc8cb;}
+  .item.done{opacity:.75;}
+  .item[data-own] input{pointer-events:none;}
+  .own{display:flex; flex:none; margin-left:auto; padding-left:8px;}
+  .own .oc,.own .more{width:22px; height:22px; border-radius:99px; flex:none; margin-left:-7px;
+    border:2px solid #fff; box-shadow:0 0 0 1px rgba(23,49,59,.14); color:#fff; background:var(--pc);
+    display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700;}
+  .own .oc:first-child{margin-left:0;}
+  .own .oc.me{box-shadow:0 0 0 1.5px var(--pc);}
+  .own .more{background:#e8efee; color:var(--sub); font-size:9.5px; letter-spacing:-.3px;}
+  .who.ask{animation:askpulse 1.1s ease 2;}
+  @keyframes askpulse{50%{border-color:var(--terra); box-shadow:0 0 0 4px rgba(200,90,54,.14);}}
+
+  /* ---------- AI 建议补漏 ---------- */
+  .card.suggest{grid-column:1/-1; background:linear-gradient(160deg,rgba(255,250,243,.86),rgba(253,240,227,.8));
+    border:1px solid rgba(200,90,54,.28);}
+  .card.suggest .cico{background:linear-gradient(145deg,#fdeadd,#fbd9c4); color:var(--terra);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);}
+  .card.suggest .chead{border-bottom-color:rgba(200,90,54,.2);}
+  .card.suggest .cnum{border-color:rgba(200,90,54,.25); color:var(--terra);}
+  .card.suggest .cnum.done{background:var(--terra); border-color:var(--terra); color:#fff;}
+  .card.suggest .item:hover{background:rgba(200,90,54,.06);}
+  .card.suggest .item input{border-color:#dfae97;}
+  .card.suggest .item input:checked{background:linear-gradient(135deg,#d96b43,#b44a28); border-color:#b44a28;
+    box-shadow:0 3px 8px rgba(200,90,54,.35);}
+  .sg-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); column-gap:26px;}
+
+  /* ---------- 出发提醒 ---------- */
+  .card.tips{grid-column:1/-1; background:linear-gradient(160deg,rgba(236,248,247,.85),rgba(222,240,239,.8));
+    border:1px solid rgba(14,124,134,.25);}
+  .card.tips .cico{background:linear-gradient(145deg,#d7edec,#c2e3e1); color:var(--teal-deep);}
+  .tips ul{list-style:none; padding:13px 4px 9px;}
+  .tips li{display:flex; gap:10px; font-size:13.5px; line-height:1.65; color:#2e4d55; padding:4.5px 0;}
+  .tips li::before{content:""; flex:none; width:7px; height:7px; border-radius:99px; margin-top:8px;
+    background:linear-gradient(135deg,var(--teal),var(--teal-deep));}
+
+  .empty{grid-column:1/-1; text-align:center; color:var(--sub); padding:60px 0; font-size:14px;}
+  footer{margin-top:36px; text-align:center; color:#a3987f; font-size:12px; letter-spacing:.5px;}
+
+  @media (max-width:640px){
+    header{padding-top:24px;}
+    .pass{padding:24px 22px 22px; border-radius:22px;}
+    h1{font-size:30px;}
+    .pct{font-size:40px;}
+    .divider{margin:20px -22px 8px;}
+    .grid{grid-template-columns:1fr;}
+    .sg-grid{grid-template-columns:1fr;}
+    .toolbar{top:8px;}
+  }
+  @media print{
+    body{background:#fff; padding-bottom:0;}
+    body::after,.sky,.toolbar{display:none;}
+    .card{box-shadow:none; background:#fff; backdrop-filter:none; break-inside:avoid;}
+    .pass{box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <svg class="balloon b1" viewBox="0 0 64 82" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 5c13 0 22 9.5 22 21.5 0 11.5-9 20-16 27l-.5 3.5h-11L26 53.5C19 46.5 10 38 10 26.5 10 14.5 19 5 32 5z"/>
+    <path d="M32 5c-5 12-5 40 0 52M32 5c5 12 5 40 0 52"/>
+    <path d="M27.5 57l1 5M36.5 57l-1 5"/>
+    <rect x="26" y="62" width="12" height="10" rx="2.5"/>
+  </svg>
+  <svg class="balloon b2" viewBox="0 0 64 82" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 5c13 0 22 9.5 22 21.5 0 11.5-9 20-16 27l-.5 3.5h-11L26 53.5C19 46.5 10 38 10 26.5 10 14.5 19 5 32 5z"/>
+    <path d="M32 5c-5 12-5 40 0 52M32 5c5 12 5 40 0 52"/>
+    <rect x="26" y="62" width="12" height="10" rx="2.5"/>
+  </svg>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="pass">
+      <div class="pass-top">
+        <div>
+          <div class="eyebrow">Boarding Pass · <b>Packing List</b></div>
+          <h1>土耳其行前清单</h1>
+          <div class="tags">
+            <span class="tag">5 人自驾环线</span><span class="tag">热气球</span>
+            <span class="tag">玩水</span><span class="tag">2026.9–10</span>
+          </div>
+        </div>
+        <div class="score">
+          <div class="pct"><span id="pct">0</span><small>%</small></div>
+          <div class="sub" id="count">已核对 0 / 0</div>
+          <div class="status" id="status">打包启程</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="route">
+        <svg viewBox="0 0 640 86" preserveAspectRatio="xMidYMid meet">
+          <path id="routePath" d="M18,64 C180,12 460,12 622,64" fill="none"
+            stroke="#8fb3b7" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
+          <circle cx="18" cy="64" r="4" fill="#0e7c86"/>
+          <circle cx="622" cy="64" r="4" fill="#c85a36"/>
+          <g id="plane" transform="translate(18,64)">
+            <path d="M0,-4.6 L12,0 L0,4.6 L3,0 Z" fill="#0b5e66"/>
+          </g>
+        </svg>
+        <span class="rlabel l"><b>家</b>PEK · 出发</span>
+        <span class="rlabel r"><b>土耳其</b>IST · 抵达</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="wrap" style="padding:0;">
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜索物品…">
+      </label>
+      <div class="chips">
+        <button class="chip on" data-mode="all">全部</button>
+        <button class="chip" data-mode="todo">未核对</button>
+      </div>
+      <span class="sync" id="sync"><i></i>连接中</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="who" id="who"></div>
+  <div class="grid" id="grid"></div>
+  <footer>五人共用一份清单 · 全队项点一下标记谁带 · 勾选自动云端同步<br>
+    <button class="resetlink" id="reset">重置全部勾选</button>
+  </footer>
+</main>
+
+<script>
+const KEY = 'turkey-pack-2026-09';
+const MEKEY = 'turkey-pack-me';
+let me = null;
+try { me = JSON.parse(localStorage.getItem(MEKEY) || 'null'); } catch(e) { me = null; }
+
+const LETTERS = ['A','B','C','D','E'];
+const subIds = g => LETTERS.map((_,i)=>g+'-p'+i);
+
+const CATS = [
+  {icon:'id', title:'证件', items:[
+    {g:'id-0', name:'护照原件', note:'有效期 6 个月以上'},
+    {g:'id-1', name:'护照首页复印件', note:'防盗备用'},
+    {g:'id-2', name:'护照签证页复印件', note:'防盗备用'},
+    {g:'id-3', name:'身份证原件', note:'国内段交通 / 补证备用'},
+    {g:'id-4', name:'身份证复印件', note:'防盗备用'},
+  ]},
+  {icon:'wallet', title:'钱', items:[
+    {g:'money-0', name:'Visa 信用卡', note:'没有的成员可不带'},
+    {g:'money-1', name:'欧元现金', note:'备小额'},
+    {g:'money-2', name:'里拉现金', note:'小额备用：公厕、小费、巴扎'},
+  ]},
+  {icon:'sim', title:'通讯', items:[
+    {g:'sim-0', name:'电话卡', note:'落地激活；出发前先用国内号注册 WhatsApp'},
+    ['卡针'],
+    ['签字笔'],
+  ]},
+  {icon:'doc', title:'预订单证（打印）', items:[
+    ['机票行程单'],
+    ['住宿预订单'],
+    ['旅行保险单'],
+  ]},
+  {icon:'car', title:'自驾', items:[
+    ['驾照原件'],
+    ['驾照翻译件（小白本）'],
+    ['租车提车单','提车码'],
+    ['手机支架','开车用'],
+    ['开车歌单','提前下载'],
+  ]},
+  {icon:'plug', title:'电子设备', items:[
+    ['蓝牙耳机'],
+    ['充电宝','必须随身登机，容量标识清晰','随身'],
+    ['充电器'],
+    ['充电线'],
+    ['欧标插头','5 人建议带 2 个或加插线板'],
+    ['相机 / 运动相机 / 云台相机','备用电池、存储卡见补漏区'],
+    ['拍立得','备用相纸别忘'],
+  ]},
+  {icon:'pill', title:'药品保健', items:[
+    ['布洛芬'],
+    ['褪黑素'],
+    ['维生素 B'],
+    ['维生素 C'],
+    ['洗手液','随身装 ≤100ml'],
+    ['创可贴'],
+    ['体温计'],
+    ['肠胃药'],
+    ['晕车药','山路、船程备用'],
+    ['碘伏','液体建议托运','托运'],
+    ['棉签'],
+  ]},
+  {icon:'drop', title:'洗护用品', items:[
+    ['湿巾'],
+    ['纸巾'],
+    ['牙线'],
+    ['压缩洗脸巾'],
+    ['压缩浴巾（速干）'],
+    ['旅行沐浴露'],
+    ['旅行洗面奶'],
+    ['旅行洗发水'],
+    ['一次性马桶套'],
+    ['梳子'],
+    ['发夹 / 皮筋'],
+    ['化妆品分装','单瓶 >100ml 需托运','托运'],
+    ['剃须刀','含锂电池建议随身','随身'],
+  ]},
+  {icon:'shirt', title:'衣物鞋帽', items:[
+    ['搭配好的衣服','加厚外套见补漏区'],
+    ['徒步鞋'],
+    ['帽子'],
+    ['墨镜'],
+    ['一次性袜子'],
+    ['一次性内裤'],
+    ['睡衣'],
+    ['手机挂绳'],
+  ]},
+  {icon:'plane', title:'机上 / 长途', items:[
+    ['耳塞'],
+    ['眼罩'],
+    ['U 型颈枕'],
+    ['拖鞋'],
+    ['毛毯'],
+    ['喝水杯子','过安检后装水'],
+  ]},
+  {icon:'wave', title:'玩水装备', items:[
+    ['泳衣'],
+    ['泳帽'],
+    ['泳镜'],
+    ['手机防水袋'],
+    ['溯溪鞋'],
+  ]},
+  {icon:'bag', title:'杂项', items:[
+    ['指甲刀','含刀刃建议托运','托运'],
+    ['雨伞','折叠伞'],
+    ['一次性筷子'],
+    ['海关锁'],
+    ['8 字扣'],
+  ]},
+];
+
+const SUGGEST = [
+  ['加厚外套 / 轻薄羽绒服','热气球凌晨起飞，10 月初卡帕多奇亚清晨约 5–10°C，高空更冷'],
+  ['清真寺着装','女生备头巾；全员备过膝长裤/长裙（圣索菲亚、蓝色清真寺必需）'],
+  ['大围巾','保暖、进清真寺披肩、拍照道具三合一'],
+  ['防晒霜','高原、海边、热气球上紫外线都很强'],
+  ['晒后修复','芦荟胶之类，配合防晒'],
+  ['驱蚊液','海边和山谷蚊虫多'],
+  ['相机备用电池 / 存储卡 / 读卡器','带了相机忘了配件等于白搭'],
+  ['车充（点烟器转 USB）','长途自驾导航非常耗电'],
+  ['插线板 / 第二个转换头','5 人设备多，一个欧标插头不够分'],
+  ['第二张信用卡（万事达 / 银联）','只带 Visa 是单点故障'],
+  ['证件电子备份','护照、签证、保险单扫描存云端，邮箱发自己一份'],
+  ['证件照 ×2','护照遗失时办旅行证用'],
+  ['塑料袋 / 脏衣袋','装湿泳衣和脏衣服，棉花堡尤其需要'],
+  ['随身小包 / 腰包','日常出行装手机钱包，伊斯坦布尔人多处防扒'],
+  ['零食 / 泡面','长途飞机 + 安抚中国胃'],
+  ['洗衣液小瓶','行程长，袜子内裤随手洗'],
+  ['折叠购物袋','大巴扎买多了用得上'],
+  ['感冒药','布洛芬退不了所有症状，备一盒复方感冒药'],
+  ['口罩','飞机上、灰尘大的景点'],
+];
+
+const TIPS = [
+  '充电宝、含锂电池设备必须随身登机，不能托运；充电宝容量 ≤20000mAh 且标识清晰。',
+  '液体单瓶 >100ml 需托运：碘伏、大瓶分装洗护等。',
+  '出发前手机备好：离线地图、WhatsApp（先用国内号注册）、BiTaxi 打车、翻译 App 离线包。',
+  '热气球当天：穿长裤 + 平底包脚鞋，落地颠簸时按飞行员姿势提示。',
+  '阿斯塔纳中转（Air Astana）：中国护照免签入境哈萨克斯坦，不出机场无需额外手续。',
+];
+
+const ICONS = {
+  id:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.3" cy="10.8" r="2"/><path d="M5.3 16.3c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"/><path d="M14.5 9.5H19M14.5 13h4.5"/>',
+  wallet:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 9h19"/><path d="M6 14.5h4"/>',
+  sim:'<path d="M8.2 2.5h7.8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-13l2.2-4z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M9 13h6M12 10.5v5"/>',
+  doc:'<path d="M7 2.5h7l4 4v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z"/><path d="M14 2.5v4h4"/><path d="M8.5 12h7M8.5 15.5h7"/>',
+  car:'<path d="M5 13.5 6.3 9.6a2 2 0 0 1 1.9-1.4h7.6a2 2 0 0 1 1.9 1.4l1.3 3.9"/><rect x="3.5" y="13.5" width="17" height="4.5" rx="1.5"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/>',
+  plug:'<rect x="2.5" y="8" width="17" height="8" rx="2"/><path d="M21.5 10.5v3"/><path d="M6.5 11v2M10 11v2"/>',
+  pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>',
+  drop:'<path d="M12 3s6 6.3 6 10.5a6 6 0 0 1-12 0C6 9.3 12 3 12 3z"/>',
+  shirt:'<path d="M9 4 4 6.5l1.5 3L8 8.5V20h8V8.5l2.5 1 1.5-3L15 4a3 3 0 0 1-6 0z"/>',
+  plane:'<path d="m21.5 2.5-10 10"/><path d="M21.5 2.5 15 21.5l-3.5-9L2.5 9z"/>',
+  wave:'<path d="M2 9.5c1.7-1.6 3.6-1.6 5.3 0s3.6 1.6 5.3 0 3.6-1.6 5.3 0 3.1 1.4 4.1.6"/><path d="M2 15.5c1.7-1.6 3.6-1.6 5.3 0s3.6 1.6 5.3 0 3.6-1.6 5.3 0 3.1 1.4 4.1.6"/>',
+  bag:'<rect x="5" y="7" width="14" height="13" rx="3"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7"/><path d="M5 13h14"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.9 5.9l2.8 2.8M15.3 15.3l2.8 2.8M18.1 5.9l-2.8 2.8M8.7 15.3l-2.8 2.8"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11.5V16"/>',
+};
+const svg = n => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>';
+
+let checked = new Set();
+try { checked = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch(e) {}
+let query = '', mode = 'all';
+
+const TOTAL = CATS.reduce((s,c)=>s+c.items.reduce((x,it)=>x+(it.g?5:1),0),0) + SUGGEST.length;
+const GIDS = CATS.flatMap(c=>c.items.filter(it=>it.g).map(it=>it.g));
+const SHIDS = CATS.flatMap((c,ci)=>c.items.map((it,ii)=>it.g ? null : 'c'+ci+'-'+ii))
+  .concat(SUGGEST.map((_,i)=>'s'+i)).filter(Boolean);
+const claimed = id => LETTERS.some((_,i)=>checked.has(id + '-p' + i));
+const ownersOf = id => LETTERS.map((_,i)=>i).filter(i=>checked.has(id + '-p' + i));
+function donePoints(){
+  let n = 0;
+  GIDS.forEach(g=>{ n += subIds(g).filter(id=>checked.has(id)).length; });
+  SHIDS.forEach(id=>{ if(claimed(id)) n += 1; });
+  return n;
+}
+const save = () => localStorage.setItem(KEY, JSON.stringify([...checked]));
+const visible = (name, note) => !query || (name + (note||'')).toLowerCase().includes(query);
+
+/* ---------- 云端同步：五人共用一份清单 ---------- */
+const CLOUD_URL = 'https://api.codenow.cn/1/classes/PackState/50e448d536';
+const CLOUD_HDR = {
+  'X-Bmob-Application-Id': 'eaf7e202a0099d569792b4bebbc0eaab',
+  'X-Bmob-REST-API-Key': 'b89b7b20b6c341ff9478f481d54fc213',
+  'Content-Type': 'application/json',
+};
+let pending = new Map();   // 本机改过、还没推上云的：id -> true(勾) / false(取消)
+let busy = false, pushTimer = null;
+
+const syncEl = document.getElementById('sync');
+function setSync(text, cls){
+  syncEl.className = 'sync' + (cls ? ' ' + cls : '');
+  syncEl.innerHTML = '<i></i>' + text;
+}
+
+async function cloudGet(){
+  const r = await fetch(CLOUD_URL, {headers: CLOUD_HDR});
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function cloudPut(list){
+  const r = await fetch(CLOUD_URL, {
+    method: 'PUT', headers: CLOUD_HDR,
+    body: JSON.stringify({checked: list, ts: Date.now()}),
+  });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+}
+
+const sameSet = (a, b) => a.size === b.size && [...a].every(id => b.has(id));
+
+/* 旧版全队项是单个裸勾。不管来自本机缓存还是云端，一律升级成「谁带」认领片 */
+function migrateIn(list){
+  const set = new Set(list || []);
+  const legacy = SHIDS.filter(id => set.has(id));
+  if(!legacy.length) return set;
+  if(me === null) setMe(0);
+  legacy.forEach(id => { set.delete(id); set.add(id + '-p' + me); });
+  return set;
+}
+
+function adopt(list){
+  const remote = migrateIn(list);
+  if(sameSet(remote, checked)) return false;
+  checked = remote; save(); render(); return true;
+}
+
+async function pull(){
+  if(busy || pending.size) return;
+  try{
+    const d = await cloudGet();
+    adopt(d.checked);
+    setSync('已同步', 'ok');
+  }catch(e){ setSync('离线 · 仅本机', 'off'); }
+}
+
+async function push(){
+  if(busy || !pending.size) return;
+  busy = true;
+  setSync('同步中…', 'busy');
+  const mine = pending;
+  pending = new Map();
+  try{
+    const d = await cloudGet();
+    const merged = migrateIn(d.checked);
+    mine.forEach((on, id) => on ? merged.add(id) : merged.delete(id));
+    await cloudPut([...merged]);
+    checked = merged; save(); render();
+    setSync('已同步', 'ok');
+  }catch(e){
+    mine.forEach((on, id) => { if(!pending.has(id)) pending.set(id, on); });
+    setSync('离线 · 仅本机', 'off');
+  }finally{
+    busy = false;
+  }
+}
+
+function mark(id, on){
+  on ? checked.add(id) : checked.delete(id);
+  pending.set(id, on);
+  save();
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(()=>{ pushTimer = null; push(); }, 500);
+}
+
+function itemRow(id, it){
+  const [name, note, badge] = it;
+  const owners = ownersOf(id);
+  const b = badge ? '<span class="bdg ' + (badge==='随身'?'carry':'check') + '">' + badge + '</span>' : '';
+  const stack = owners.length ? '<span class="own">' +
+      owners.slice(0,3).map(i=>'<span class="oc' + (i===me?' me':'') + '" data-i="' + i + '">' + LETTERS[i] + '</span>').join('') +
+      (owners.length>3 ? '<span class="more">+' + (owners.length-3) + '</span>' : '') + '</span>' : '';
+  return '<div class="item' + (owners.length?' done':'') + '" data-own="' + id + '" title="' +
+      (owners.length ? '已认领：' + owners.map(i=>LETTERS[i]).join(' ') + ' · 点一下加/减你' : '点一下标记「我带」') + '">' +
+    '<input type="checkbox"' + (owners.length?' checked':'') + ' tabindex="-1">' +
+    '<span class="txt"><span class="nm">' + name + b + '</span>' +
+    (note ? '<span class="nt">' + note + '</span>' : '') + '</span>' + stack + '</div>';
+}
+
+function groupHtml(it){
+  const n = subIds(it.g).filter(id=>checked.has(id)).length;
+  const chips = LETTERS.map((L,i)=>{
+    const id = it.g + '-p' + i;
+    return '<button class="pp' + (checked.has(id)?' on':'') + '" data-id="' + id +
+      '" data-i="' + i + '" title="成员 ' + L + (i===me?'（你）':'') + '">' + L + '</button>';
+  }).join('');
+  return '<div class="grp">' +
+    '<div class="item ghead">' +
+      '<input type="checkbox" class="gcheck" data-g="' + it.g + '"' + (n===5?' checked':'') + '>' +
+      '<span class="txt"><span class="nm">' + it.name + '</span>' +
+      (it.note ? '<span class="nt">' + it.note + '</span>' : '') + '</span>' +
+      '<span class="gnum">' + n + '/5</span>' +
+    '</div>' +
+    '<div class="prow">' + chips + '</div>' +
+  '</div>';
+}
+
+function renderWho(){
+  document.getElementById('who').innerHTML =
+    '<span class="cap">成员</span>' +
+    LETTERS.map((L,i)=>{
+      const n = GIDS.filter(g=>checked.has(g + '-p' + i)).length;
+      return '<button class="m' + (i===me?' me':'') + '" data-i="' + i + '" title="把这台设备标记为成员 ' + L + '">' +
+        '<span class="d">' + L + '</span><span class="n">' + (i===me?'你 ':'') + n + '/' + GIDS.length + '</span></button>';
+    }).join('') +
+    '<span class="hint">' + HINT + '</span>';
+}
+
+function render(){
+  const g = document.getElementById('grid');
+  let html = '';
+  CATS.forEach((c,ci)=>{
+    let body = '', realCount = 0, doneCount = 0, anyVisible = false;
+    c.items.forEach((it,ii)=>{
+      if(it.g){
+        const n = subIds(it.g).filter(id=>checked.has(id)).length;
+        realCount += 5; doneCount += n;
+        if(!visible(it.name, it.note)) return;
+        if(mode==='todo' && n===5) return;
+        if(mode==='done' && n<5) return;
+        anyVisible = true;
+        body += groupHtml(it);
+      }else{
+        const norm = Array.isArray(it) ? {id:'c'+ci+'-'+ii, name:it[0], note:it[1], badge:it[2]} : it;
+        const on = claimed(norm.id);
+        realCount += 1; if(on) doneCount += 1;
+        if(!visible(norm.name, norm.note)) return;
+        if(mode==='todo' && on) return;
+        if(mode==='done' && !on) return;
+        anyVisible = true;
+        body += itemRow(norm.id, [norm.name, norm.note, norm.badge]);
+      }
+    });
+    if(!anyVisible) return;
+    html += '<section class="card"><div class="chead"><span class="cico">' + svg(c.icon) +
+      '</span><h2>' + c.title + '</h2><span class="cnum' + (doneCount===realCount?' done':'') + '">' +
+      doneCount + '/' + realCount + '</span></div>' + body + '</section>';
+  });
+
+  const srows = SUGGEST.map((it,i)=>['s'+i, it]).filter(([id,it])=>{
+    if(!visible(it[0], it[1])) return false;
+    if(mode==='todo') return !claimed(id);
+    if(mode==='done') return claimed(id);
+    return true;
+  });
+  if(srows.length){
+    const done = SUGGEST.filter((_,i)=>claimed('s'+i)).length;
+    html += '<section class="card suggest"><div class="chead"><span class="cico">' + svg('spark') +
+      '</span><h2>AI 建议补漏（按行程推荐，可选项）</h2><span class="cnum' + (done===SUGGEST.length?' done':'') + '">' +
+      done + '/' + SUGGEST.length + '</span></div><div class="sg-grid">' +
+      srows.map(([id,it])=>itemRow(id, it)).join('') + '</div></section>';
+  }
+
+  html += '<section class="card tips"><div class="chead"><span class="cico">' + svg('info') +
+    '</span><h2>出发提醒</h2></div><ul>' + TIPS.map(t=>'<li>' + t + '</li>').join('') + '</ul></section>';
+
+  g.innerHTML = html || '<div class="empty">没有匹配的物品</div>';
+  document.querySelectorAll('.gcheck').forEach(cb=>{
+    const n = subIds(cb.dataset.g).filter(id=>checked.has(id)).length;
+    cb.indeterminate = n>0 && n<5;
+  });
+  updateScore();
+  renderWho();
+}
+
+function updateScore(){
+  const done = donePoints();
+  const ratio = done / TOTAL;
+  const pct = Math.round(ratio * 100);
+  document.getElementById('pct').textContent = pct;
+  document.getElementById('count').textContent = '已核对 ' + done + ' / ' + TOTAL;
+  document.getElementById('status').textContent =
+    pct === 0 ? '打包启程' : (pct === 100 ? '准备起飞' : '打包进行中');
+
+  const route = document.getElementById('routePath'), plane = document.getElementById('plane');
+  if(route && plane){
+    const L = route.getTotalLength();
+    const d = Math.max(0, Math.min(1, ratio)) * L;
+    const p = route.getPointAtLength(d);
+    const p2 = route.getPointAtLength(Math.min(L, d + 1));
+    const a = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+    plane.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ') rotate(' + a + ')');
+  }
+}
+
+document.getElementById('grid').addEventListener('change', e=>{
+  const t = e.target;
+  if(t.tagName !== 'INPUT' || !t.classList.contains('gcheck')) return;
+  subIds(t.dataset.g).forEach(id=>mark(id, t.checked));
+  render();
+});
+
+function setMe(i){
+  me = i;
+  try { localStorage.setItem(MEKEY, JSON.stringify(i)); } catch(e) {}
+}
+const HINT = '大项点字母分人 · 全队项点一下认领 · 点头像换「你」';
+function askMe(){
+  const w = document.getElementById('who');
+  const hint = w.querySelector('.hint');
+  w.scrollIntoView({behavior:'smooth', block:'center'});
+  w.classList.remove('ask');
+  void w.offsetWidth;
+  w.classList.add('ask');
+  hint.textContent = '先点上面的字母，认领你是谁';
+  setTimeout(()=>{ w.classList.remove('ask'); hint.textContent = HINT; }, 2500);
+}
+
+document.getElementById('grid').addEventListener('click', e=>{
+  const b = e.target.closest('.pp');
+  if(b){
+    if(me === null) setMe(+b.dataset.i);
+    mark(b.dataset.id, !checked.has(b.dataset.id));
+    render();
+    return;
+  }
+  const row = e.target.closest('.item[data-own]');
+  if(!row) return;
+  if(me === null){ askMe(); return; }
+  const cid = row.dataset.own + '-p' + me;
+  mark(cid, !checked.has(cid));
+  render();
+});
+
+document.getElementById('who').addEventListener('click', e=>{
+  const m = e.target.closest('.m');
+  if(!m) return;
+  setMe(+m.dataset.i);
+  render();
+});
+
+document.getElementById('q').addEventListener('input', e=>{
+  query = e.target.value.trim().toLowerCase();
+  render();
+});
+
+document.querySelectorAll('.chip').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    mode = b.dataset.mode;
+    document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b));
+    render();
+  });
+});
+
+document.getElementById('reset').addEventListener('click', async ()=>{
+  if(!confirm('清空全部勾选记录？\n五个人共用一份清单，这会同时清空所有人的勾选。')) return;
+  checked.clear(); pending.clear(); save(); render();
+  setSync('同步中…', 'busy');
+  try{
+    await cloudPut([]);
+    setSync('已同步', 'ok');
+  }catch(e){ setSync('离线 · 仅本机', 'off'); }
+});
+
+/* 本机缓存里的旧裸勾也升级成认领片 */
+checked = migrateIn(checked);
+save();
+
+render();
+if(checked.size){
+  checked.forEach(id=>pending.set(id, true));
+  push();
+}else{
+  pull();
+}
+setInterval(()=>{ if(!document.hidden) pull(); }, 20000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pull(); });
+</script>
+</body>
+</html>
