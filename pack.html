@@ -128,22 +128,8 @@
   .who .m:hover{background:var(--pc); color:#fff;}
   .who .m.me{background:var(--pc); color:#fff; box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--pc);}
 
-  .grp{border-bottom:1px dashed rgba(23,49,59,.1); padding-bottom:8px; margin-bottom:2px;}
-  .grp:last-child{border-bottom:none;}
-  .grp .ghead{border-bottom:none; padding-bottom:2px;}
-  .gnum{font-family:var(--serif); font-size:12.5px; color:var(--sub); flex:none; margin-top:2px;
-    font-variant-numeric:tabular-nums;}
-  .prow{display:flex; gap:8px; padding:2px 6px 2px 37px;}
   [data-i="0"]{--pc:#0e7c86;} [data-i="1"]{--pc:#c85a36;} [data-i="2"]{--pc:#4a7c59;}
   [data-i="3"]{--pc:#9c6f2c;} [data-i="4"]{--pc:#5a6b9c;}
-  .pp{width:34px; height:34px; border-radius:99px; border:1.5px solid var(--pc); background:#fff;
-    color:var(--pc); font-size:13px; font-weight:650; cursor:pointer; position:relative;
-    transition:all .16s cubic-bezier(.5,1.6,.4,1);}
-  .pp:hover{background:var(--pc); color:#fff;}
-  .pp.on{background:var(--pc); border-color:var(--pc); color:#fff; transform:scale(1.06);}
-  .gcheck:indeterminate{background:#8fb8bd; border-color:#8fb8bd;}
-  .gcheck:indeterminate::after{content:""; position:absolute; left:4px; top:7px; width:8px; height:2px;
-    background:#fff; border-radius:2px;}
 
   .item{display:flex; gap:11px; align-items:flex-start; padding:9.5px 6px; border-radius:11px;
     border-bottom:1px dashed rgba(23,49,59,.1); cursor:pointer; transition:background .15s;}
@@ -156,6 +142,9 @@
     box-shadow:0 3px 8px rgba(14,124,134,.35); transform:scale(1.05);}
   .item input:checked::after{content:""; position:absolute; left:5px; top:2px; width:5px; height:9px;
     border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg);}
+  .item input:indeterminate{background:#8fb8bd; border-color:#8fb8bd;}
+  .item input:indeterminate::after{content:""; position:absolute; left:3px; top:7px; width:10px; height:2px;
+    background:#fff; border-radius:2px;}
   .txt{flex:1; min-width:0;}
   .nm{font-size:14.5px; line-height:1.45; font-weight:500;}
   .nt{display:block; font-size:12px; color:var(--sub); margin-top:2px; line-height:1.45;}
@@ -167,12 +156,17 @@
   .item.done .nt{color:#bcc8cb;}
   .item.done{opacity:.75;}
   .item[data-own] input{pointer-events:none;}
-  .own{display:flex; flex:none; margin-left:auto; padding-left:8px;}
+  .own{display:flex; flex:none; align-items:center; margin-left:auto; padding-left:8px;}
+  .own .cnt{font-family:var(--serif); font-size:12px; color:var(--sub); flex:none; margin-right:4px;
+    min-width:26px; text-align:right;}
+  .own .cnt.full{color:var(--teal);}
   .own .oc,.own .more{width:21px; height:21px; border-radius:99px; flex:none; margin-left:-7px;
     border:2px solid #fff; box-shadow:0 0 0 1px rgba(23,49,59,.14); color:#fff; background:var(--pc);
     display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;}
-  .own .oc:first-child{margin-left:0;}
+  .own .oc:first-child,.own .cnt + .oc,.own .cnt + .more{margin-left:0;}
   .own .oc.me{box-shadow:0 0 0 1.5px var(--pc);}
+  .own .ghost{background:#fff; color:#8ea3a8; border:1.5px dashed #a9c3c6; box-shadow:none; font-weight:600;}
+  .own .ghost[data-i]{color:var(--pc); border-color:var(--pc);}
   .own .more{background:#e8efee; color:var(--sub); font-size:9.5px; letter-spacing:-.3px;}
   .who.ask{animation:askpulse 1.1s ease 2;}
   @keyframes askpulse{50%{border-color:var(--terra); box-shadow:0 0 0 4px rgba(200,90,54,.14);}}
@@ -292,7 +286,7 @@
 <main class="wrap">
   <div class="who" id="who"></div>
   <div class="grid" id="grid"></div>
-  <footer>五人共用一份清单 · 先点上方姓氏认领你是谁 · 大项点姓氏分人 · 全队项点一下标记谁带<br>
+  <footer>五人共用一份清单 · 先点上方姓氏认领你是谁 · 点一行 = 我带这一件，再点取消 · 右边带 n/5 计数的要每人各自点过<br>
     <button class="resetlink" id="reset">重置全部勾选</button>
   </footer>
 </main>
@@ -305,23 +299,23 @@ try { me = JSON.parse(localStorage.getItem(MEKEY) || 'null'); } catch(e) { me = 
 
 const NAMES = ['周游','李好','曾琳鑫','刘依琳','雷婧宜'];
 const LETTERS = NAMES.map(n => n[0]);
-const subIds = g => LETTERS.map((_,i)=>g+'-p'+i);
 
+/* each = 这趟要几份：1 全队共用一件，5 每人一份，2 需要两个人各带 */
 const CATS = [
   {icon:'id', title:'证件', items:[
-    {g:'id-0', name:'护照原件', note:'有效期 6 个月以上'},
-    {g:'id-1', name:'护照首页复印件', note:'防盗备用'},
-    {g:'id-2', name:'护照签证页复印件', note:'防盗备用'},
-    {g:'id-3', name:'身份证原件', note:'国内段交通 / 补证备用'},
-    {g:'id-4', name:'身份证复印件', note:'防盗备用'},
+    {g:'id-0', name:'护照原件', note:'有效期 6 个月以上', each:5},
+    {g:'id-1', name:'护照首页复印件', note:'防盗备用', each:5},
+    {g:'id-2', name:'护照签证页复印件', note:'防盗备用', each:5},
+    {g:'id-3', name:'身份证原件', note:'国内段交通 / 补证备用', each:5},
+    {g:'id-4', name:'身份证复印件', note:'防盗备用', each:5},
   ]},
   {icon:'wallet', title:'钱', items:[
-    {g:'money-0', name:'Visa 信用卡', note:'没有的成员可不带'},
-    {g:'money-1', name:'欧元现金', note:'备小额'},
+    {g:'money-0', name:'Visa 信用卡', note:'没有的成员可不带', each:5},
+    {g:'money-1', name:'欧元现金', note:'备小额', each:5},
     {g:'money-2', name:'里拉现金', note:'小额备用：公厕、小费、巴扎'},
   ]},
   {icon:'sim', title:'通讯', items:[
-    {g:'sim-0', name:'电话卡', note:'落地激活；出发前先用国内号注册 WhatsApp'},
+    {g:'sim-0', name:'电话卡', note:'落地激活；出发前先用国内号注册 WhatsApp', each:5},
     ['卡针'],
     ['签字笔'],
   ]},
@@ -331,18 +325,18 @@ const CATS = [
     ['旅行保险单'],
   ]},
   {icon:'car', title:'自驾', items:[
-    ['驾照原件'],
-    ['驾照翻译件（小白本）'],
+    {n:'驾照原件', note:'开车的人各带自己的', each:2},
+    {n:'驾照翻译件（小白本）', note:'开车的人各一本', each:2},
     ['租车提车单','提车码'],
     ['手机支架','开车用'],
     ['开车歌单','提前下载'],
   ]},
   {icon:'plug', title:'电子设备', items:[
-    ['蓝牙耳机'],
-    ['充电宝','必须随身登机，容量标识清晰','随身'],
-    ['充电器'],
-    ['充电线'],
-    ['欧标插头','5 人建议带 2 个或加插线板'],
+    {n:'蓝牙耳机', each:5},
+    {n:'充电宝', note:'必须随身登机，容量标识清晰', badge:'随身', each:5},
+    {n:'充电器', each:5},
+    {n:'充电线', each:5},
+    {n:'欧标插头', note:'5 人建议带 2 个或加插线板', each:2},
     ['相机 / 运动相机 / 云台相机','备用电池、存储卡见补漏区'],
     ['拍立得','备用相纸别忘'],
   ]},
@@ -363,55 +357,55 @@ const CATS = [
     ['湿巾'],
     ['纸巾'],
     ['牙线'],
-    ['压缩洗脸巾'],
-    ['压缩浴巾（速干）'],
+    {n:'压缩洗脸巾', each:5},
+    {n:'压缩浴巾（速干）', each:5},
     ['旅行沐浴露'],
     ['旅行洗面奶'],
     ['旅行洗发水'],
     ['一次性马桶套'],
-    ['梳子'],
+    {n:'梳子', each:5},
     ['发夹 / 皮筋'],
     ['化妆品分装','单瓶 >100ml 需托运','托运'],
-    ['剃须刀','含锂电池建议随身','随身'],
+    {n:'剃须刀', note:'含锂电池建议随身', badge:'随身', each:5},
   ]},
   {icon:'shirt', title:'衣物鞋帽', items:[
-    ['搭配好的衣服','加厚外套见补漏区'],
-    ['徒步鞋'],
-    ['帽子'],
-    ['墨镜'],
-    ['一次性袜子'],
-    ['一次性内裤'],
-    ['睡衣'],
-    ['手机挂绳'],
+    {n:'搭配好的衣服', note:'加厚外套见补漏区', each:5},
+    {n:'徒步鞋', each:5},
+    {n:'帽子', each:5},
+    {n:'墨镜', each:5},
+    {n:'一次性袜子', each:5},
+    {n:'一次性内裤', each:5},
+    {n:'睡衣', each:5},
+    {n:'手机挂绳', each:5},
   ]},
   {icon:'plane', title:'机上 / 长途', items:[
-    ['耳塞'],
-    ['眼罩'],
-    ['U 型颈枕'],
+    {n:'耳塞', each:5},
+    {n:'眼罩', each:5},
+    {n:'U 型颈枕', each:5},
     ['拖鞋'],
     ['毛毯'],
-    ['喝水杯子','过安检后装水'],
+    {n:'喝水杯子', note:'过安检后装水', each:5},
   ]},
   {icon:'wave', title:'玩水装备', items:[
-    ['泳衣'],
-    ['泳帽'],
-    ['泳镜'],
-    ['手机防水袋'],
-    ['溯溪鞋'],
+    {n:'泳衣', each:5},
+    {n:'泳帽', each:5},
+    {n:'泳镜', each:5},
+    {n:'手机防水袋', each:5},
+    {n:'溯溪鞋', each:5},
   ]},
   {icon:'bag', title:'杂项', items:[
     ['指甲刀','含刀刃建议托运','托运'],
     ['雨伞','折叠伞'],
     ['一次性筷子'],
-    ['海关锁'],
+    {n:'海关锁', note:'每人箱子一把', each:5},
     ['8 字扣'],
   ]},
 ];
 
 const SUGGEST = [
-  ['加厚外套 / 轻薄羽绒服','热气球凌晨起飞，10 月初卡帕多奇亚清晨约 5–10°C，高空更冷'],
-  ['清真寺着装','女生备头巾；全员备过膝长裤/长裙（圣索菲亚、蓝色清真寺必需）'],
-  ['大围巾','保暖、进清真寺披肩、拍照道具三合一'],
+  {n:'加厚外套 / 轻薄羽绒服', note:'热气球凌晨起飞，10 月初卡帕多奇亚清晨约 5–10°C，高空更冷', each:5},
+  {n:'清真寺着装', note:'女生备头巾；全员备过膝长裤/长裙（圣索菲亚、蓝色清真寺必需）', each:5},
+  {n:'大围巾', note:'保暖、进清真寺披肩、拍照道具三合一', each:5},
   ['防晒霜','高原、海边、热气球上紫外线都很强'],
   ['晒后修复','芦荟胶之类，配合防晒'],
   ['驱蚊液','海边和山谷蚊虫多'],
@@ -419,15 +413,15 @@ const SUGGEST = [
   ['车充（点烟器转 USB）','长途自驾导航非常耗电'],
   ['插线板 / 第二个转换头','5 人设备多，一个欧标插头不够分'],
   ['第二张信用卡（万事达 / 银联）','只带 Visa 是单点故障'],
-  ['证件电子备份','护照、签证、保险单扫描存云端，邮箱发自己一份'],
-  ['证件照 ×2','护照遗失时办旅行证用'],
+  {n:'证件电子备份', note:'护照、签证、保险单扫描存云端，邮箱发自己一份', each:5},
+  {n:'证件照 ×2', note:'护照遗失时办旅行证用，每人两张', each:5},
   ['塑料袋 / 脏衣袋','装湿泳衣和脏衣服，棉花堡尤其需要'],
-  ['随身小包 / 腰包','日常出行装手机钱包，伊斯坦布尔人多处防扒'],
+  {n:'随身小包 / 腰包', note:'日常出行装手机钱包，伊斯坦布尔人多处防扒', each:5},
   ['零食 / 泡面','长途飞机 + 安抚中国胃'],
   ['洗衣液小瓶','行程长，袜子内裤随手洗'],
   ['折叠购物袋','大巴扎买多了用得上'],
   ['感冒药','布洛芬退不了所有症状，备一盒复方感冒药'],
-  ['口罩','飞机上、灰尘大的景点'],
+  {n:'口罩', note:'飞机上、灰尘大的景点', each:5},
 ];
 
 const TIPS = [
@@ -460,18 +454,18 @@ let checked = new Set();
 try { checked = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch(e) {}
 let query = '', mode = 'all';
 
-const TOTAL = CATS.reduce((s,c)=>s+c.items.reduce((x,it)=>x+(it.g?5:1),0),0) + SUGGEST.length;
-const GIDS = CATS.flatMap(c=>c.items.filter(it=>it.g).map(it=>it.g));
-const SHIDS = CATS.flatMap((c,ci)=>c.items.map((it,ii)=>it.g ? null : 'c'+ci+'-'+ii))
-  .concat(SUGGEST.map((_,i)=>'s'+i)).filter(Boolean);
-const claimed = id => LETTERS.some((_,i)=>checked.has(id + '-p' + i));
+/* 一行 = 一件东西，认领片 = 谁带；每行按 each 份计点 */
+const normItem = (fallbackId, it) => Array.isArray(it)
+  ? {id:fallbackId, name:it[0], note:it[1], badge:it[2], each:1}
+  : {id:it.g || fallbackId, name:it.name || it.n, note:it.note, badge:it.badge, each:it.each || 1};
+const ROWS = CATS.flatMap((c,ci)=>c.items.map((it,ii)=>normItem('c'+ci+'-'+ii, it)))
+  .concat(SUGGEST.map((it,i)=>normItem('s'+i, it)));
+const IDS = ROWS.map(r=>r.id);
+
 const ownersOf = id => LETTERS.map((_,i)=>i).filter(i=>checked.has(id + '-p' + i));
-function donePoints(){
-  let n = 0;
-  GIDS.forEach(g=>{ n += subIds(g).filter(id=>checked.has(id)).length; });
-  SHIDS.forEach(id=>{ if(claimed(id)) n += 1; });
-  return n;
-}
+const pts = r => Math.min(ownersOf(r.id).length, r.each);
+const TOTAL = ROWS.reduce((s,r)=>s + r.each, 0);
+const donePoints = () => ROWS.reduce((s,r)=>s + pts(r), 0);
 const save = () => localStorage.setItem(KEY, JSON.stringify([...checked]));
 const visible = (name, note) => !query || (name + (note||'')).toLowerCase().includes(query);
 
@@ -510,7 +504,7 @@ const sameSet = (a, b) => a.size === b.size && [...a].every(id => b.has(id));
 /* 旧版全队项是单个裸勾。不管来自本机缓存还是云端，一律升级成「谁带」认领片 */
 function migrateIn(list){
   const set = new Set(list || []);
-  const legacy = SHIDS.filter(id => set.has(id));
+  const legacy = IDS.filter(id => set.has(id));
   if(!legacy.length) return set;
   if(me === null) setMe(0);
   legacy.forEach(id => { set.delete(id); set.add(id + '-p' + me); });
@@ -561,36 +555,29 @@ function mark(id, on){
   pushTimer = setTimeout(()=>{ pushTimer = null; push(); }, 500);
 }
 
-function itemRow(id, it){
-  const [name, note, badge] = it;
-  const owners = ownersOf(id);
-  const b = badge ? '<span class="bdg ' + (badge==='随身'?'carry':'check') + '">' + badge + '</span>' : '';
-  const stack = owners.length ? '<span class="own">' +
-      owners.slice(0,3).map(i=>'<span class="oc' + (i===me?' me':'') + '" data-i="' + i + '">' + LETTERS[i] + '</span>').join('') +
-      (owners.length>3 ? '<span class="more">+' + (owners.length-3) + '</span>' : '') + '</span>' : '';
-  return '<div class="item' + (owners.length?' done':'') + '" data-own="' + id + '" title="' +
-      (owners.length ? '已认领：' + owners.map(i=>NAMES[i]).join('、') + ' · 点一下加/减你' : '点一下标记「我带」') + '">' +
-    '<input type="checkbox"' + (owners.length?' checked':'') + ' tabindex="-1">' +
-    '<span class="txt"><span class="nm">' + name + b + '</span>' +
-    (note ? '<span class="nt">' + note + '</span>' : '') + '</span>' + stack + '</div>';
-}
-
-function groupHtml(it){
-  const n = subIds(it.g).filter(id=>checked.has(id)).length;
-  const chips = LETTERS.map((L,i)=>{
-    const id = it.g + '-p' + i;
-    return '<button class="pp' + (checked.has(id)?' on':'') + '" data-id="' + id +
-      '" data-i="' + i + '" title="' + NAMES[i] + (i===me?'（你）':'') + ' 带">' + L + '</button>';
-  }).join('');
-  return '<div class="grp">' +
-    '<div class="item ghead">' +
-      '<input type="checkbox" class="gcheck" data-g="' + it.g + '"' + (n===5?' checked':'') + '>' +
-      '<span class="txt"><span class="nm">' + it.name + '</span>' +
-      (it.note ? '<span class="nt">' + it.note + '</span>' : '') + '</span>' +
-      '<span class="gnum">' + n + '/5</span>' +
-    '</div>' +
-    '<div class="prow">' + chips + '</div>' +
-  '</div>';
+function itemRow(r){
+  const owners = ownersOf(r.id);
+  const n = Math.min(owners.length, r.each);
+  const full = owners.length >= r.each;
+  const mine = me !== null && owners.includes(me);
+  const others = owners.filter(i => i !== me);
+  const disc = (i, cls) => '<span class="oc' + cls + '" data-i="' + i + '">' + LETTERS[i] + '</span>';
+  const b = r.badge ? '<span class="bdg ' + (r.badge==='随身'?'carry':'check') + '">' + r.badge + '</span>' : '';
+  const stack = '<span class="own">' +
+      (r.each > 1 ? '<span class="cnt' + (full?' full':'') + '">' + n + '/' + r.each + '</span>' : '') +
+      others.slice(0,3).map(i=>disc(i,'')).join('') +
+      (others.length>3 ? '<span class="more">+' + (others.length-3) + '</span>' : '') +
+      (mine ? disc(me,' me')
+            : '<span class="oc ghost"' + (me===null?'':' data-i="' + me + '"') + '>' +
+              (me===null?'?':LETTERS[me]) + '</span>') +
+    '</span>';
+  const hint = (r.each===5 ? '每人一份' : (r.each>1 ? '要 ' + r.each + ' 份' : '全队一份')) + ' · ' +
+    (owners.length ? '已有 ' + owners.map(i=>NAMES[i]).join('、') : '还没人认领') +
+    ' · 点一下' + (mine ? '取消你那份' : '加上你');
+  return '<div class="item' + (full?' done':'') + '" data-own="' + r.id + '" title="' + hint + '">' +
+    '<input type="checkbox"' + (full?' checked':'') + (n && !full ? ' data-part="1"':'') + ' tabindex="-1">' +
+    '<span class="txt"><span class="nm">' + r.name + b + '</span>' +
+    (r.note ? '<span class="nt">' + r.note + '</span>' : '') + '</span>' + stack + '</div>';
 }
 
 function renderWho(){
@@ -603,57 +590,36 @@ function renderWho(){
 
 function render(){
   const g = document.getElementById('grid');
+  const keep = r => visible(r.name, r.note) &&
+    (mode==='todo' ? ownersOf(r.id).length < r.each : mode==='done' ? ownersOf(r.id).length >= r.each : true);
   let html = '';
   CATS.forEach((c,ci)=>{
-    let body = '', realCount = 0, doneCount = 0, anyVisible = false;
-    c.items.forEach((it,ii)=>{
-      if(it.g){
-        const n = subIds(it.g).filter(id=>checked.has(id)).length;
-        realCount += 5; doneCount += n;
-        if(!visible(it.name, it.note)) return;
-        if(mode==='todo' && n===5) return;
-        if(mode==='done' && n<5) return;
-        anyVisible = true;
-        body += groupHtml(it);
-      }else{
-        const norm = Array.isArray(it) ? {id:'c'+ci+'-'+ii, name:it[0], note:it[1], badge:it[2]} : it;
-        const on = claimed(norm.id);
-        realCount += 1; if(on) doneCount += 1;
-        if(!visible(norm.name, norm.note)) return;
-        if(mode==='todo' && on) return;
-        if(mode==='done' && !on) return;
-        anyVisible = true;
-        body += itemRow(norm.id, [norm.name, norm.note, norm.badge]);
-      }
-    });
-    if(!anyVisible) return;
+    const rows = c.items.map((it,ii)=>normItem('c'+ci+'-'+ii, it));
+    const shown = rows.filter(keep);
+    if(!shown.length) return;
+    const total = rows.reduce((s,r)=>s + r.each, 0);
+    const done = rows.reduce((s,r)=>s + pts(r), 0);
     html += '<section class="card"><div class="chead"><span class="cico">' + svg(c.icon) +
-      '</span><h2>' + c.title + '</h2><span class="cnum' + (doneCount===realCount?' done':'') + '">' +
-      doneCount + '/' + realCount + '</span></div>' + body + '</section>';
+      '</span><h2>' + c.title + '</h2><span class="cnum' + (done===total?' done':'') + '">' +
+      done + '/' + total + '</span></div>' + shown.map(itemRow).join('') + '</section>';
   });
 
-  const srows = SUGGEST.map((it,i)=>['s'+i, it]).filter(([id,it])=>{
-    if(!visible(it[0], it[1])) return false;
-    if(mode==='todo') return !claimed(id);
-    if(mode==='done') return claimed(id);
-    return true;
-  });
-  if(srows.length){
-    const done = SUGGEST.filter((_,i)=>claimed('s'+i)).length;
+  const srows = SUGGEST.map((it,i)=>normItem('s'+i, it));
+  const sshown = srows.filter(keep);
+  if(sshown.length){
+    const sdone = srows.reduce((s,r)=>s + pts(r), 0);
+    const stotal = srows.reduce((s,r)=>s + r.each, 0);
     html += '<section class="card suggest"><div class="chead"><span class="cico">' + svg('spark') +
-      '</span><h2>AI 建议补漏（按行程推荐，可选项）</h2><span class="cnum' + (done===SUGGEST.length?' done':'') + '">' +
-      done + '/' + SUGGEST.length + '</span></div><div class="sg-grid">' +
-      srows.map(([id,it])=>itemRow(id, it)).join('') + '</div></section>';
+      '</span><h2>AI 建议补漏（按行程推荐，可选项）</h2><span class="cnum' + (sdone===stotal?' done':'') + '">' +
+      sdone + '/' + stotal + '</span></div><div class="sg-grid">' +
+      sshown.map(itemRow).join('') + '</div></section>';
   }
 
   html += '<section class="card tips"><div class="chead"><span class="cico">' + svg('info') +
     '</span><h2>出发提醒</h2></div><ul>' + TIPS.map(t=>'<li>' + t + '</li>').join('') + '</ul></section>';
 
   g.innerHTML = html || '<div class="empty">没有匹配的物品</div>';
-  document.querySelectorAll('.gcheck').forEach(cb=>{
-    const n = subIds(cb.dataset.g).filter(id=>checked.has(id)).length;
-    cb.indeterminate = n>0 && n<5;
-  });
+  document.querySelectorAll('.item input[data-part]').forEach(cb=>{ cb.indeterminate = true; });
   updateScore();
   renderWho();
 }
@@ -678,13 +644,6 @@ function updateScore(){
   }
 }
 
-document.getElementById('grid').addEventListener('change', e=>{
-  const t = e.target;
-  if(t.tagName !== 'INPUT' || !t.classList.contains('gcheck')) return;
-  subIds(t.dataset.g).forEach(id=>mark(id, t.checked));
-  render();
-});
-
 function setMe(i){
   me = i;
   try { localStorage.setItem(MEKEY, JSON.stringify(i)); } catch(e) {}
@@ -699,13 +658,6 @@ function askMe(){
 }
 
 document.getElementById('grid').addEventListener('click', e=>{
-  const b = e.target.closest('.pp');
-  if(b){
-    if(me === null) setMe(+b.dataset.i);
-    mark(b.dataset.id, !checked.has(b.dataset.id));
-    render();
-    return;
-  }
   const row = e.target.closest('.item[data-own]');
   if(!row) return;
   if(me === null){ askMe(); return; }
