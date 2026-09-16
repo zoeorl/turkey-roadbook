@@ -116,22 +116,15 @@
     border:1px solid rgba(14,124,134,.16); padding:3px 10px; border-radius:99px; font-variant-numeric:tabular-nums;}
   .cnum.done{background:var(--teal); border-color:var(--teal); color:#fff;}
 
-  .who{display:flex; align-items:center; gap:6px 16px; flex-wrap:wrap; margin:16px 0;
-    padding:11px 16px; background:rgba(255,255,255,.52); border:1px solid rgba(14,124,134,.14);
+  .who{display:flex; gap:8px; margin:16px 0; padding:11px 14px;
+    background:rgba(255,255,255,.52); border:1px solid rgba(14,124,134,.14);
     border-radius:16px; box-shadow:0 6px 18px rgba(23,49,59,.05);}
-  .who .cap{font-size:11.5px; letter-spacing:1.5px; color:var(--teal-deep); font-weight:700;}
-  .who .m{display:flex; align-items:center; gap:7px; border:none; background:none; padding:2px;
-    cursor:pointer; font:inherit;}
-  .who .d{width:30px; height:30px; border-radius:99px; flex:none; display:flex; align-items:center;
-    justify-content:center; border:1.5px solid var(--pc); color:var(--pc); background:#fff;
-    font-size:12.5px; font-weight:650; transition:all .16s cubic-bezier(.5,1.6,.4,1);}
-  .who .m:hover .d{background:var(--pc); color:#fff;}
-  .who .m.me .d{background:var(--pc); color:#fff; box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--pc);}
-  .who .n{font-size:11px; color:var(--sub); letter-spacing:.5px; font-variant-numeric:tabular-nums;}
-  .who .tg{font-style:normal; font-weight:700; visibility:hidden; margin-right:4px;}
-  .who .m.me .n{color:var(--pc);}
-  .who .m.me .tg{visibility:visible;}
-  .who .hint{margin-left:auto; font-size:11.5px; color:var(--sub); letter-spacing:.5px;}
+  .who .m{flex:1 1 0; min-width:0; max-width:104px; border:1.5px solid var(--pc); border-radius:99px; padding:9px 2px;
+    background:#fff; color:var(--pc); font:inherit; font-size:12px; font-weight:600; letter-spacing:.3px;
+    white-space:nowrap; text-align:center; cursor:pointer;
+    transition:background .16s ease, color .16s ease;}
+  .who .m:hover{background:var(--pc); color:#fff;}
+  .who .m.me{background:var(--pc); color:#fff; box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--pc);}
 
   .grp{border-bottom:1px dashed rgba(23,49,59,.1); padding-bottom:8px; margin-bottom:2px;}
   .grp:last-child{border-bottom:none;}
@@ -175,7 +168,7 @@
   .own{display:flex; flex:none; margin-left:auto; padding-left:8px;}
   .own .oc,.own .more{width:21px; height:21px; border-radius:99px; flex:none; margin-left:-7px;
     border:2px solid #fff; box-shadow:0 0 0 1px rgba(23,49,59,.14); color:#fff; background:var(--pc);
-    display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700;}
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;}
   .own .oc:first-child{margin-left:0;}
   .own .oc.me{box-shadow:0 0 0 1.5px var(--pc);}
   .own .more{background:#e8efee; color:var(--sub); font-size:9.5px; letter-spacing:-.3px;}
@@ -297,7 +290,7 @@
 <main class="wrap">
   <div class="who" id="who"></div>
   <div class="grid" id="grid"></div>
-  <footer>五人共用一份清单 · 全队项点一下标记谁带 · 勾选自动云端同步<br>
+  <footer>五人共用一份清单 · 先点名字认领你是谁 · 大项点姓氏分人 · 全队项点一下标记谁带<br>
     <button class="resetlink" id="reset">重置全部勾选</button>
   </footer>
 </main>
@@ -308,7 +301,8 @@ const MEKEY = 'turkey-pack-me';
 let me = null;
 try { me = JSON.parse(localStorage.getItem(MEKEY) || 'null'); } catch(e) { me = null; }
 
-const LETTERS = ['A','B','C','D','E'];
+const NAMES = ['周游','李好','曾琳鑫','刘依琳','雷婧宜'];
+const LETTERS = NAMES.map(n => n[0]);
 const subIds = g => LETTERS.map((_,i)=>g+'-p'+i);
 
 const CATS = [
@@ -573,7 +567,7 @@ function itemRow(id, it){
       owners.slice(0,3).map(i=>'<span class="oc' + (i===me?' me':'') + '" data-i="' + i + '">' + LETTERS[i] + '</span>').join('') +
       (owners.length>3 ? '<span class="more">+' + (owners.length-3) + '</span>' : '') + '</span>' : '';
   return '<div class="item' + (owners.length?' done':'') + '" data-own="' + id + '" title="' +
-      (owners.length ? '已认领：' + owners.map(i=>LETTERS[i]).join(' ') + ' · 点一下加/减你' : '点一下标记「我带」') + '">' +
+      (owners.length ? '已认领：' + owners.map(i=>NAMES[i]).join('、') + ' · 点一下加/减你' : '点一下标记「我带」') + '">' +
     '<input type="checkbox"' + (owners.length?' checked':'') + ' tabindex="-1">' +
     '<span class="txt"><span class="nm">' + name + b + '</span>' +
     (note ? '<span class="nt">' + note + '</span>' : '') + '</span>' + stack + '</div>';
@@ -584,7 +578,7 @@ function groupHtml(it){
   const chips = LETTERS.map((L,i)=>{
     const id = it.g + '-p' + i;
     return '<button class="pp' + (checked.has(id)?' on':'') + '" data-id="' + id +
-      '" data-i="' + i + '" title="成员 ' + L + (i===me?'（你）':'') + '">' + L + '</button>';
+      '" data-i="' + i + '" title="' + NAMES[i] + (i===me?'（你）':'') + ' 带">' + L + '</button>';
   }).join('');
   return '<div class="grp">' +
     '<div class="item ghead">' +
@@ -599,13 +593,10 @@ function groupHtml(it){
 
 function renderWho(){
   document.getElementById('who').innerHTML =
-    '<span class="cap">成员</span>' +
-    LETTERS.map((L,i)=>{
-      const n = GIDS.filter(g=>checked.has(g + '-p' + i)).length;
-      return '<button class="m' + (i===me?' me':'') + '" data-i="' + i + '" title="把这台设备标记为成员 ' + L + '">' +
-        '<span class="d">' + L + '</span><span class="n"><i class="tg">你</i>' + n + '/' + GIDS.length + '</span></button>';
-    }).join('') +
-    '<span class="hint">' + HINT + '</span>';
+    NAMES.map((name,i)=>
+      '<button class="m' + (i===me?' me':'') + '" data-i="' + i +
+      '" title="把这台设备标记为 ' + name + (i===me?'（已是本人）':'') + '">' + name + '</button>'
+    ).join('');
 }
 
 function render(){
@@ -696,16 +687,13 @@ function setMe(i){
   me = i;
   try { localStorage.setItem(MEKEY, JSON.stringify(i)); } catch(e) {}
 }
-const HINT = '大项点字母分人 · 全队项点一下认领 · 点头像换「你」';
 function askMe(){
   const w = document.getElementById('who');
-  const hint = w.querySelector('.hint');
   w.scrollIntoView({behavior:'smooth', block:'center'});
   w.classList.remove('ask');
   void w.offsetWidth;
   w.classList.add('ask');
-  hint.textContent = '先点上面的字母，认领你是谁';
-  setTimeout(()=>{ w.classList.remove('ask'); hint.textContent = HINT; }, 2500);
+  setTimeout(()=>{ w.classList.remove('ask'); }, 2500);
 }
 
 document.getElementById('grid').addEventListener('click', e=>{
