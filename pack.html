@@ -294,6 +294,9 @@
 <script>
 const KEY = 'turkey-pack-2026-09';
 const MEKEY = 'turkey-pack-me';
+/* 认领片 id 形态换版时递增：换版后本机旧勾选一律作废，避免把过期数据推回云端 */
+const VER = '2';
+const VERKEY = 'turkey-pack-ver';
 let me = null;
 try { me = JSON.parse(localStorage.getItem(MEKEY) || 'null'); } catch(e) { me = null; }
 
@@ -452,6 +455,7 @@ const svg = n => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" st
 
 let checked = new Set();
 try { checked = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch(e) {}
+if(localStorage.getItem(VERKEY) !== VER){ checked = new Set(); localStorage.setItem(VERKEY, VER); }
 let query = '', mode = 'all';
 
 /* 一行 = 一件东西，认领片 = 谁带；每行按 each 份计点 */
@@ -506,8 +510,10 @@ function migrateIn(list){
   const set = new Set(list || []);
   const legacy = IDS.filter(id => set.has(id));
   if(!legacy.length) return set;
-  if(me === null) setMe(0);
-  legacy.forEach(id => { set.delete(id); set.add(id + '-p' + me); });
+  legacy.forEach(id => {
+    set.delete(id);
+    if(me !== null) set.add(id + '-p' + me);
+  });
   return set;
 }
 
@@ -518,7 +524,8 @@ function adopt(list){
 }
 
 async function pull(){
-  if(busy || pending.size) return;
+  if(busy) return;
+  if(pending.size) return push();   // 有没推上去的改动：先补交，别拿云端覆盖本机
   try{
     const d = await cloudGet();
     adopt(d.checked);
@@ -696,17 +703,10 @@ document.getElementById('reset').addEventListener('click', async ()=>{
   }catch(e){ setSync('离线 · 仅本机', 'off'); }
 });
 
-/* 本机缓存里的旧裸勾也升级成认领片 */
-checked = migrateIn(checked);
+/* 云端是唯一真相：开机只拉不推，否则本机残留的过期勾选会把云端刚清空的状态顶回去 */
 save();
-
 render();
-if(checked.size){
-  checked.forEach(id=>pending.set(id, true));
-  push();
-}else{
-  pull();
-}
+pull();
 setInterval(()=>{ if(!document.hidden) pull(); }, 20000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pull(); });
 </script>
