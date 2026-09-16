@@ -105,9 +105,9 @@
     background:var(--card); border:1px solid var(--card-line); border-radius:20px;
     padding:18px 20px 10px; box-shadow:var(--shadow);
     backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-    transition:transform .22s ease, box-shadow .22s ease;
+    transition:box-shadow .22s ease;
   }
-  .card:hover{transform:translateY(-3px); box-shadow:0 16px 42px rgba(23,49,59,.13);}
+  .card:hover{box-shadow:0 16px 42px rgba(23,49,59,.13);}
   .chead{display:flex; align-items:center; gap:11px; padding-bottom:12px; border-bottom:1px solid rgba(14,124,134,.14);}
   .cico{width:36px; height:36px; border-radius:12px; flex:none; display:flex; align-items:center; justify-content:center;
     background:linear-gradient(145deg,#e7f4f3,#d3e9e8); color:var(--teal-deep); box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);}
@@ -128,7 +128,9 @@
   .who .m:hover .d{background:var(--pc); color:#fff;}
   .who .m.me .d{background:var(--pc); color:#fff; box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--pc);}
   .who .n{font-size:11px; color:var(--sub); letter-spacing:.5px; font-variant-numeric:tabular-nums;}
-  .who .m.me .n{color:var(--pc); font-weight:700;}
+  .who .tg{font-style:normal; font-weight:700; visibility:hidden; margin-right:4px;}
+  .who .m.me .n{color:var(--pc);}
+  .who .m.me .tg{visibility:visible;}
   .who .hint{margin-left:auto; font-size:11.5px; color:var(--sub); letter-spacing:.5px;}
 
   .grp{border-bottom:1px dashed rgba(23,49,59,.1); padding-bottom:8px; margin-bottom:2px;}
@@ -142,7 +144,7 @@
   .pp{width:30px; height:30px; border-radius:99px; border:1.5px solid var(--pc); background:#fff;
     color:var(--pc); font-size:12.5px; font-weight:650; cursor:pointer; position:relative;
     transition:all .16s cubic-bezier(.5,1.6,.4,1);}
-  .pp:hover{transform:translateY(-1px); background:var(--pc); color:#fff;}
+  .pp:hover{background:var(--pc); color:#fff;}
   .pp.on{background:var(--pc); border-color:var(--pc); color:#fff; transform:scale(1.06);}
   .gcheck:indeterminate{background:#8fb8bd; border-color:#8fb8bd;}
   .gcheck:indeterminate::after{content:""; position:absolute; left:4px; top:7px; width:8px; height:2px;
@@ -171,7 +173,7 @@
   .item.done{opacity:.75;}
   .item[data-own] input{pointer-events:none;}
   .own{display:flex; flex:none; margin-left:auto; padding-left:8px;}
-  .own .oc,.own .more{width:22px; height:22px; border-radius:99px; flex:none; margin-left:-7px;
+  .own .oc,.own .more{width:21px; height:21px; border-radius:99px; flex:none; margin-left:-7px;
     border:2px solid #fff; box-shadow:0 0 0 1px rgba(23,49,59,.14); color:#fff; background:var(--pc);
     display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700;}
   .own .oc:first-child{margin-left:0;}
@@ -601,7 +603,7 @@ function renderWho(){
     LETTERS.map((L,i)=>{
       const n = GIDS.filter(g=>checked.has(g + '-p' + i)).length;
       return '<button class="m' + (i===me?' me':'') + '" data-i="' + i + '" title="把这台设备标记为成员 ' + L + '">' +
-        '<span class="d">' + L + '</span><span class="n">' + (i===me?'你 ':'') + n + '/' + GIDS.length + '</span></button>';
+        '<span class="d">' + L + '</span><span class="n"><i class="tg">你</i>' + n + '/' + GIDS.length + '</span></button>';
     }).join('') +
     '<span class="hint">' + HINT + '</span>';
 }
