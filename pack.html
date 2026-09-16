@@ -117,12 +117,12 @@
     border:1px solid rgba(14,124,134,.16); padding:3px 10px; border-radius:99px; font-variant-numeric:tabular-nums;}
   .cnum.done{background:var(--teal); border-color:var(--teal); color:#fff;}
 
-  .who{display:flex; gap:5px; margin:16px 0; padding:7px 8px;
+  .who{display:flex; gap:5px; justify-content:center; margin:16px 0; padding:7px 8px;
     background:rgba(255,255,255,.52); border:1px solid rgba(14,124,134,.14);
     border-radius:16px; box-shadow:0 6px 18px rgba(23,49,59,.05);}
-  .who .m{flex:1 1 0; min-width:0; max-width:112px; border:1.5px solid var(--pc); border-radius:99px;
-    padding:12.5px 2px;
-    background:#fff; color:var(--pc); font:inherit; font-size:12px; font-weight:600; letter-spacing:.3px;
+  .who .m{flex:1 1 0; min-width:0; max-width:72px; border:1.5px solid var(--pc); border-radius:99px;
+    padding:12px 2px;
+    background:#fff; color:var(--pc); font:inherit; font-size:15px; line-height:18px; font-weight:650;
     white-space:nowrap; text-align:center; cursor:pointer;
     transition:background .16s ease, color .16s ease;}
   .who .m:hover{background:var(--pc); color:#fff;}
@@ -292,7 +292,7 @@
 <main class="wrap">
   <div class="who" id="who"></div>
   <div class="grid" id="grid"></div>
-  <footer>五人共用一份清单 · 先点名字认领你是谁 · 大项点姓氏分人 · 全队项点一下标记谁带<br>
+  <footer>五人共用一份清单 · 先点上方姓氏认领你是谁 · 大项点姓氏分人 · 全队项点一下标记谁带<br>
     <button class="resetlink" id="reset">重置全部勾选</button>
   </footer>
 </main>
@@ -597,7 +597,7 @@ function renderWho(){
   document.getElementById('who').innerHTML =
     NAMES.map((name,i)=>
       '<button class="m' + (i===me?' me':'') + '" data-i="' + i +
-      '" title="把这台设备标记为 ' + name + (i===me?'（已是本人）':'') + '">' + name + '</button>'
+      '" title="把这台设备标记为 ' + name + (i===me?'（已是本人）':'') + '">' + LETTERS[i] + '</button>'
     ).join('');
 }
 
