@@ -16,6 +16,7 @@
     --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
+  button, .item{touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
   html{-webkit-font-smoothing:antialiased;}
   body{
     font-family:var(--sans); color:var(--ink); min-height:100vh; padding-bottom:64px;
@@ -116,10 +117,11 @@
     border:1px solid rgba(14,124,134,.16); padding:3px 10px; border-radius:99px; font-variant-numeric:tabular-nums;}
   .cnum.done{background:var(--teal); border-color:var(--teal); color:#fff;}
 
-  .who{display:flex; gap:8px; margin:16px 0; padding:11px 14px;
+  .who{display:flex; gap:5px; margin:16px 0; padding:7px 8px;
     background:rgba(255,255,255,.52); border:1px solid rgba(14,124,134,.14);
     border-radius:16px; box-shadow:0 6px 18px rgba(23,49,59,.05);}
-  .who .m{flex:1 1 0; min-width:0; max-width:104px; border:1.5px solid var(--pc); border-radius:99px; padding:9px 2px;
+  .who .m{flex:1 1 0; min-width:0; max-width:112px; border:1.5px solid var(--pc); border-radius:99px;
+    padding:12.5px 2px;
     background:#fff; color:var(--pc); font:inherit; font-size:12px; font-weight:600; letter-spacing:.3px;
     white-space:nowrap; text-align:center; cursor:pointer;
     transition:background .16s ease, color .16s ease;}
@@ -134,8 +136,8 @@
   .prow{display:flex; gap:8px; padding:2px 6px 2px 37px;}
   [data-i="0"]{--pc:#0e7c86;} [data-i="1"]{--pc:#c85a36;} [data-i="2"]{--pc:#4a7c59;}
   [data-i="3"]{--pc:#9c6f2c;} [data-i="4"]{--pc:#5a6b9c;}
-  .pp{width:30px; height:30px; border-radius:99px; border:1.5px solid var(--pc); background:#fff;
-    color:var(--pc); font-size:12.5px; font-weight:650; cursor:pointer; position:relative;
+  .pp{width:34px; height:34px; border-radius:99px; border:1.5px solid var(--pc); background:#fff;
+    color:var(--pc); font-size:13px; font-weight:650; cursor:pointer; position:relative;
     transition:all .16s cubic-bezier(.5,1.6,.4,1);}
   .pp:hover{background:var(--pc); color:#fff;}
   .pp.on{background:var(--pc); border-color:var(--pc); color:#fff; transform:scale(1.06);}
